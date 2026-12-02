@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City of Castle Pines Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Lato:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* Castle Pines Brand Palette (2019 Brand and Style Guide) */
+  :root{
+    --green:#004D32;   /* Primary: Pantone 554 CP */
+    --gold:#A77815;    /* Primary: Pantone 132 CP */
+    --navy:#001F4E;    /* Secondary: Pantone 655 CP */
+    --cream:#E8D9B4;   /* Secondary: Pantone 7501 CP */
+    --teal:#00667D;    /* Secondary: Pantone 315 CP */
+    --ink:#1d2a26;
+    --line:#E8D9B4;
+    --bg:#FAF6EA;      /* light tint of Pantone 7501 CP */
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;font-family:"Crimson Text",Georgia,serif;font-size:1.15rem;background:var(--bg);color:var(--ink);line-height:1.5}
+  .date,.info-btn,.popup strong{font-family:Lato,Arial,Helvetica,sans-serif}
+
+  .timeline{position:relative;max-width:980px;margin:0 auto;padding:32px 20px 80px}
+  .timeline::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;background:var(--cream);transform:translateX(-50%);border-radius:3px}
+  .event{position:relative;width:50%;padding:0 44px 40px 0}
+  .event:nth-child(even){margin-left:50%;padding:0 0 40px 44px}
+  .event::after{content:"";position:absolute;top:24px;right:-11px;width:22px;height:22px;border-radius:50%;background:var(--gold);border:4px solid var(--green);z-index:1}
+  .event:nth-child(even)::after{right:auto;left:-11px}
+
+  .card{background:#fff;border-radius:6px;padding:18px 22px;box-shadow:0 2px 10px rgba(0,31,78,.12);border-top:5px solid var(--green)}
+  .card p{margin:0}
+  .date{display:inline-block;font-weight:900;color:var(--green);background:var(--cream);padding:3px 14px;border-radius:999px;font-size:.9rem;letter-spacing:.4px;margin-bottom:10px}
+
+  .info{margin-top:14px}
+  .info-btn{position:relative;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--green);background:#fff;color:var(--green);
+    font-size:.9rem;font-weight:700;padding:5px 14px;border-radius:999px;cursor:help}
+  .info-btn .i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--green);color:#fff;font-size:.8rem;font-style:italic;font-family:Georgia,serif}
+  .info-btn:hover,.info-btn:focus-visible,.info-btn.open{background:var(--green);color:#fff;outline:none}
+  .info-btn:hover .i,.info-btn:focus-visible .i,.info-btn.open .i{background:#fff;color:var(--green)}
+
+  .popup{position:fixed;left:0;top:0;width:min(400px,calc(100vw - 24px));background:var(--green);color:#fff;text-align:left;
+    font-family:"Crimson Text",Georgia,serif;font-weight:400;font-size:1.05rem;line-height:1.45;padding:16px 18px;border-radius:6px;border-top:4px solid var(--gold);
+    box-shadow:0 8px 24px rgba(0,40,26,.35);
+    opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s;z-index:20;cursor:default}
+  .popup::after{content:"";position:absolute;top:100%;left:var(--ax,24px);margin-left:-8px;border:8px solid transparent;border-top-color:var(--green)}
+  .popup.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--green)}
+  .popup strong{display:block;margin-bottom:6px;font-size:1rem;font-weight:900;color:var(--cream);text-transform:uppercase;letter-spacing:.6px}
+  .info-btn:hover .popup,.info-btn:focus-visible .popup,.info-btn.open .popup{opacity:1;visibility:visible;transform:none}
+
+  /* Email/Microsoft fallback per guide: Arial */
+  @media(max-width:700px){
+    .timeline::before{left:20px}
+    .event,.event:nth-child(even){width:100%;margin-left:0;padding:0 0 32px 52px}
+    .event::after,.event:nth-child(even)::after{left:9px;right:auto}
+  }
+  @media print{body,.popup{font-family:Arial,Helvetica,sans-serif}}
+
+</style>
+</head>
+<body>
+
+<main class="timeline">
+
+  <section class="event">
+    <div class="card">
+      <span class="date">November 6, 2007</span>
+      <p>Castle Pines residents overwhelmingly approved the issue of incorporation by popular vote.</p>
+      <div class="info">
+        <button class="info-btn" type="button" aria-describedby="pop-incorp"><span class="i">i</span>What is incorporation?
+          <span class="popup" role="tooltip" id="pop-incorp">
+            <strong>Incorporation</strong>
+            Incorporation is the formation of a city. Following Colorado Revised Statutes (C.R.S.) 31-2-101 to 109, it requires a petition, an election, approval and other steps, making it a lengthy process. Castle Pines took approximately two years to go through it, forming a committee in 2006. Local residents wanted to protect their community and have greater control over its future.
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="event">
+    <div class="card">
+      <span class="date">February 12, 2008</span>
+      <p>The City of Castle Pines North became a reality when the city's first mayor, treasurer, city clerk and City Council were elected.</p>
+    </div>
+  </section>
+
+  <section class="event">
+    <div class="card">
+      <span class="date">October 2009</span>
+      <p>The Canyons was approved for annexation into the City, more than doubling its size.</p>
+      <div class="info">
+        <button class="info-btn" type="button" aria-describedby="pop-annex"><span class="i">i</span>What is annexation?
+          <span class="popup" role="tooltip" id="pop-annex">
+            <strong>Annexation</strong>
+            Annexation is the process of bringing property into the City limits. It is one way cities grow, whether for housing, future development, parks and more. Castle Pines has grown through annexation of developments like the Canyons and Sage Village. The State of Colorado requires a Three-Mile Plan to help plan for future growth.
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="event">
+    <div class="card">
+      <span class="date">November 2, 2010</span>
+      <p>Residents voted to rename the City of Castle Pines North to the City of Castle Pines.</p>
+    </div>
+  </section>
+
+  <section class="event">
+    <div class="card">
+      <span class="date">July 26, 2016</span>
+      <p>The Castle Pines City Council approved annexation of the Sage Village properties.</p>
+    </div>
+  </section>
+
+  <section class="event">
+    <div class="card">
+      <span class="date">May 14, 2019</span>
+      <p>Residents voted in support of changing the City's government structure to Home Rule.</p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Tap support for touch devices: toggle popup on click, close on outside tap or Escape
+  const btns = document.querySelectorAll('.info-btn');
+  btns.forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const was = b.classList.contains('open');
+    btns.forEach(x => x.classList.remove('open'));
+    if (!was) b.classList.add('open');
+  }));
+
+  // Keep popups inside the visible frame (works inside an iframe/StoryMap embed):
+  // flips below the button when there is no room above, and clamps left/right.
+  function place(b){
+    const p = b.querySelector('.popup'), r = b.getBoundingClientRect(), m = 12, gap = 12;
+    const w = p.offsetWidth, h = p.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    let left = Math.min(Math.max(m, r.left), vw - w - m);
+    const above = r.top - gap - h >= m;
+    const below = r.bottom + gap + h <= vh - m;
+    const useBelow = !above && (below || r.top < vh - r.bottom);
+    let top = useBelow ? r.bottom + gap : r.top - gap - h;
+    top = Math.min(Math.max(m, top), Math.max(m, vh - h - m));
+    p.style.left = left + 'px'; p.style.top = top + 'px';
+    p.style.setProperty('--ax', Math.min(Math.max(20, r.left + 24 - left), w - 20) + 'px');
+    p.classList.toggle('below', useBelow);
+  }
+  btns.forEach(b => ['mouseenter','focus','click'].forEach(ev => b.addEventListener(ev, () => place(b))));
+  window.addEventListener('scroll', () => btns.forEach(b => { if (b.matches(':hover,:focus-visible,.open')) place(b); }), true);
+  document.addEventListener('click', () => btns.forEach(x => x.classList.remove('open')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') btns.forEach(x => x.classList.remove('open')); });
+</script>
+</body>
+</html>
