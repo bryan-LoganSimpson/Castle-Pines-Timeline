@@ -106,7 +106,7 @@
   const state={sort:'acres', hidden:new Set()};
   const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const tip=$('tip'), rowsEl=$('rows');
-  const SORTS=[['Largest first','acres'],['Original order','orig'],['By status','cat']];
+  const SORTS=[['Largest first','acres'],['By status','cat']];
 
   function controls(){
     const c=$('controls'); c.innerHTML='';
