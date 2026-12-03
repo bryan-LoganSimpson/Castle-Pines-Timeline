@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parks, Trails and Open Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Lato:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* Castle Pines Brand Palette (2019 Brand and Style Guide) */
+  :root{ --green:#004D32; --gold:#A77815; --navy:#001F4E; --cream:#E8D9B4; --teal:#00667D; --ink:#1d2a26; --bg:#FAF6EA; }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Crimson Text",Georgia,serif;font-size:1.05rem;line-height:1.25}
+  h2,.badge,.lab,.val,.col{font-family:Lato,Arial,Helvetica,sans-serif}
+
+  .page{height:100%;max-width:1100px;margin:0 auto;padding:8px 12px 8px;display:flex;flex-direction:column}
+  h2{margin:0 0 2px;font-size:1.2rem;font-weight:900;color:var(--gold);text-align:center}
+  .hint{margin:0 0 8px;font-size:.8rem;color:#52606d;text-align:center}
+  .legend{display:flex;justify-content:center;gap:16px;margin:0 0 8px;font:700 .75rem Lato,Arial,sans-serif;color:var(--ink)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+  .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:2px 6px 8px}
+  .card{background:#fff;border-top:6px solid var(--green);border-radius:6px;box-shadow:0 2px 10px rgba(0,31,78,.14);padding:10px 14px 8px;display:flex;flex-direction:column;min-height:0;min-width:0}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .lab{font-size:.78rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.6px;padding-top:3px}
+  .badge{background:var(--green);color:#fff;font-weight:900;font-size:1.05rem;border-radius:999px;padding:2px 12px;white-space:nowrap}
+  .cols{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:22px;padding-top:6px;border-bottom:2px solid #9aa5a0;margin-top:4px}
+  .col{flex:0 1 96px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+  .val{font-size:1.15rem;font-weight:900;color:var(--ink);white-space:nowrap;margin-bottom:3px}
+  .bar{width:100%;border-radius:4px 4px 0 0;background:var(--c);height:0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+  .names{display:flex;justify-content:center;gap:22px;padding-top:4px;min-height:2.9em}
+  .names div{flex:0 1 96px;text-align:center;font:700 .68rem Lato,Arial,sans-serif;color:var(--ink);line-height:1.2}
+  .names small{display:block;font:400 .8rem "Crimson Text",Georgia,serif;color:#52606d}
+  .src{margin:2px 0 0;font-size:.74rem;color:#52606d;text-align:center}
+
+  @media(max-width:700px){ html,body{overflow:auto} .page{height:auto} .grid{grid-template-columns:1fr} .card{height:260px} }
+  @media(prefers-reduced-motion:reduce){ .bar{transition:none} }
+</style>
+</head>
+<body>
+<div class="page">
+  <h2>Parks, Trails and Open Space</h2>
+  <p class="hint">2021 Comprehensive Plan compared with current figures</p>
+  <div class="legend"><span><i style="background:#A77815"></i>2021 Comp Plan</span><span><i style="background:#004D32"></i>Current (City website)</span></div>
+  <div class="grid" id="grid"></div>
+  <p class="src">Current figures from the City website.</p>
+</div>
+
+<script>
+  // ===== DATA: edit here =====
+  // before / now: number used for the bar height; text = what is printed above the bar; note = small text under the label
+  const MEASURES = [
+    { label:'Park acres',          change:'+74%',  before:{n:70,   text:'70',     note:'4 developed parks'}, now:{n:122,  text:'122'} },
+    { label:'Trail miles (paved)', change:'+100%', before:{n:30,   text:'30'},                             now:{n:60,   text:'Nearly 60'} },
+    { label:'Open space acres',    change:'+230%', before:{n:560,  text:'560'},                            now:{n:1850, text:'1,850+'} }
+  ];
+  const COLORS = { before:'#A77815', now:'#004D32' };
+  // ===========================
+
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const grid=document.getElementById('grid');
+  grid.innerHTML=MEASURES.map(m=>{ const max=Math.max(m.before.n,m.now.n);
+    const col=(k,name)=>`<div class="col"><span class="val">${esc(m[k].text)}</span><div class="bar" data-h="${m[k].n/max*100}" style="--c:${COLORS[k]}"></div></div>`;
+    return `<article class="card" aria-label="${esc(m.label)}: ${esc(m.before.text)} in the 2021 Comp Plan, ${esc(m.now.text)} currently, ${esc(m.change)}">
+      <div class="head"><span class="lab">${esc(m.label)}</span><span class="badge">${esc(m.change)}</span></div>
+      <div class="cols">${col('before')}${col('now')}</div>
+      <div class="names"><div>2021 Comp Plan${m.before.note?`<small>${esc(m.before.note)}</small>`:''}</div><div>Current</div></div>
+    </article>`; }).join('');
+  // bar heights are a share of the column's free space (below the value label)
+  function size(){ document.querySelectorAll('.col').forEach(c=>{ const b=c.querySelector('.bar'), v=c.querySelector('.val');
+      const room=c.clientHeight-v.offsetHeight-6; b.style.height=Math.max(3,room*b.dataset.h/100)+'px'; }); }
+  requestAnimationFrame(()=>requestAnimationFrame(size));
+  new ResizeObserver(size).observe(grid);
+</script>
+</body>
+</html>
