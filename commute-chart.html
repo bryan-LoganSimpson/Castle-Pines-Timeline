@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Castle Pines Workers Live and Residents Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Lato:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* Castle Pines Brand Palette (2019 Brand and Style Guide) */
+  :root{ --green:#004D32; --gold:#A77815; --navy:#001F4E; --cream:#E8D9B4; --teal:#00667D; --ink:#1d2a26; --bg:#FAF6EA; }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Crimson Text",Georgia,serif;font-size:1rem;line-height:1.25}
+  h2,.colh,.cnt,.pct{font-family:Lato,Arial,Helvetica,sans-serif}
+
+  .wrap{height:100%;max-width:1200px;margin:0 auto;padding:6px 12px 8px;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+  .panel{display:flex;flex-direction:column;min-height:0;min-width:0}
+  h2{margin:0 0 4px;font-size:1.05rem;font-weight:900;color:var(--gold);text-align:center}
+  .colh,.row{display:grid;grid-template-columns:minmax(88px,128px) 1fr 44px 48px;align-items:center;gap:8px}
+  .colh{font-size:.68rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--green);padding:0 4px 3px}
+  .colh span:nth-child(n+3){text-align:right}
+  .rows{flex:1;min-height:0;display:grid;grid-auto-rows:1fr;padding-top:2px}
+  .row{padding:0 4px;border-bottom:1px solid #eee7d2;cursor:default;outline:none}
+  .city{font-size:.95rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .track{height:62%;max-height:18px;background:transparent}
+  .fill{height:100%;border-radius:0 3px 3px 0;background:var(--c);min-width:2px}
+  .cnt,.pct{font-size:.78rem;text-align:right}
+  .cnt{font-weight:400;color:#52606d}
+  .pct{font-weight:700;color:var(--ink)}
+  .row.other .fill{background:var(--c);opacity:.45}
+  .row.other .city{font-style:italic}
+  .row.me{background:var(--bg)}
+  .row.me .city,.row.me .pct{font-weight:700;color:var(--green)}
+  .row.hl,.row:focus-visible{background:#f6efd9}
+  .note{margin:4px 0 0;font-size:.74rem;line-height:1.25;color:#52606d}
+
+  @media(max-width:700px){
+    html,body{overflow:auto}
+    .wrap{height:auto;grid-template-columns:1fr;gap:20px}
+    .rows{grid-auto-rows:26px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+
+<script>
+  // ===== DATA: edit here =====
+  // Each row: [place, count, percent]. Put "All Other Locations" last.
+  const PANELS = [
+    { title:"Where Castle Pines Workers Live", color:"#004D32",
+      rows:[["Denver",277,12.6],["Castle Pines",240,10.9],["Castle Rock",203,9.3],["Aurora",141,6.4],["Highlands Ranch",108,4.9],
+            ["Parker",93,4.2],["Centennial",75,3.4],["Colorado Springs",72,3.3],["Lakewood",42,1.9],
+            ["Westminster",30,1.4],   // NOTE: source table listed 277 here (same as Denver); 30 matches the 1.4% and the footnote below
+            ["All Other Locations",911,41.5]],
+      note:"All Other Locations cities range from 1 resident (0%) to 30 residents (1.4%). (2024, Census on the Map)" },
+    { title:"Where Castle Pines Residents Work", color:"#A77815",
+      rows:[["Denver",1406,23.9],["Greenwood Village",435,7.4],["Centennial",394,6.7],["Aurora",380,6.5],["Castle Rock",361,6.1],
+            ["Lone Tree",263,4.5],["Highlands Ranch",250,4.2],["Castle Pines",240,4.1],["Colorado Springs",180,3.1],["Lakewood",176,3.0],
+            ["All Other Locations",1805,30.6]],
+      note:"All Other Locations cities range from 1 resident (0%) to 121 residents (2.1%). (2024, Census on the Map)" }
+  ];
+  const AXIS_MAX = 42;   // bars use the same scale in both tables (percent)
+  // ===========================
+
+  const wrap=document.getElementById('wrap');
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  wrap.innerHTML=PANELS.map(p=>`
+    <section class="panel" style="--c:${p.color}">
+      <h2>${esc(p.title)}</h2>
+      <div class="colh"><span>Location</span><span></span><span>Count</span><span>Percent</span></div>
+      <div class="rows">${p.rows.map(([n,c,pc])=>`
+        <div class="row${n==='All Other Locations'?' other':''}${n==='Castle Pines'?' me':''}" data-city="${esc(n)}" tabindex="0"
+             aria-label="${esc(n)}: ${c.toLocaleString('en-US')} (${pc.toFixed(1)}%)">
+          <span class="city" title="${esc(n)}">${esc(n)}</span>
+          <div class="track"><div class="fill" style="width:${pc/AXIS_MAX*100}%"></div></div>
+          <span class="cnt">${c.toLocaleString('en-US')}</span><span class="pct">${pc.toFixed(1)}%</span>
+        </div>`).join('')}
+      </div>
+      <p class="note">${esc(p.note)}</p>
+    </section>`).join('');
+
+  // Hovering a place highlights the same place in both tables
+  const rows=[...document.querySelectorAll('.row')];
+  const set=(city,on)=>rows.forEach(r=>{ if(r.dataset.city===city && city!=='All Other Locations') r.classList.toggle('hl',on); });
+  rows.forEach(r=>{ ['mouseenter','focus'].forEach(e=>r.addEventListener(e,()=>set(r.dataset.city,true)));
+                    ['mouseleave','blur'].forEach(e=>r.addEventListener(e,()=>set(r.dataset.city,false))); });
+</script>
+</body>
+</html>
