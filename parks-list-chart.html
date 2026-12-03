@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Castle Pines Parks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Lato:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* Castle Pines Brand Palette (2019 Brand and Style Guide) */
+  :root{ --green:#004D32; --gold:#A77815; --navy:#001F4E; --cream:#E8D9B4; --teal:#00667D; --ink:#1d2a26; --bg:#FAF6EA; }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Crimson Text",Georgia,serif;font-size:1rem;line-height:1.25}
+  h2,button,.val,.tip strong,.colh{font-family:Lato,Arial,Helvetica,sans-serif}
+
+  .page{height:100%;max-width:1100px;margin:0 auto;padding:6px 12px 8px;display:flex;flex-direction:column}
+  h2{margin:0;font-size:1.2rem;font-weight:900;color:var(--gold);text-align:center}
+  .hint{margin:0;font-size:.8rem;color:#52606d;text-align:center}
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;margin:6px 0 4px}
+  .btn,.lg{border:2px solid var(--green);background:#fff;color:var(--green);font-size:.72rem;font-weight:700;padding:2px 12px;border-radius:999px;cursor:pointer}
+  .btn:hover,.btn:focus-visible,.btn[aria-pressed="true"]{background:var(--green);color:#fff;outline:none}
+  .lg{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-color:var(--c);color:var(--ink)}
+  .lg .sw{width:11px;height:11px;border-radius:3px;background:var(--c)}
+  .lg[aria-pressed="false"]{opacity:.5;text-decoration:line-through}
+  .lg:focus-visible{outline:3px solid var(--gold)}
+  .sep{width:1px;align-self:stretch;background:var(--cream);margin:0 4px}
+
+  .colh,.row{display:grid;grid-template-columns:minmax(120px,230px) 1fr 108px;align-items:center;gap:10px;padding:0 6px}
+  .colh{font-size:.68rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--green);padding-bottom:3px}
+  .colh span:last-child{text-align:right}
+  .rows{position:relative;flex:1;min-height:0;display:grid;grid-auto-rows:1fr}
+  .row{border-bottom:1px solid #eee7d2;outline:none;cursor:pointer}
+  .row:hover,.row:focus-visible,.row.sel{background:#f6efd9}
+  .name{font-size:.95rem;line-height:1.1}
+  .name small{display:block;font:700 .62rem Lato,Arial,sans-serif;color:var(--c);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+  .trk{display:flex;align-items:center;height:62%;max-height:20px}
+  .bar{height:100%;background:var(--c);border-radius:0 3px 3px 0;width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .bar.ext{background:repeating-linear-gradient(45deg,var(--c),var(--c) 4px,#fff 4px,#fff 7px);border:1px solid var(--c);border-radius:0 3px 3px 0;border-left:0}
+  .bar.first{border-radius:0}
+  .val{font-size:.85rem;font-weight:900;text-align:right;white-space:nowrap}
+  .none{grid-column:1/-1;text-align:center;color:#52606d;align-self:center}
+  .note{margin:3px 0 0;font-size:.74rem;color:#52606d;text-align:center}
+
+  .tip{position:absolute;pointer-events:none;background:var(--green);color:#fff;border-radius:6px;padding:10px 14px;font-size:.95rem;line-height:1.3;box-shadow:0 8px 24px rgba(0,40,26,.35);opacity:0;transition:opacity .12s;z-index:5;width:min(320px,calc(100vw - 24px))}
+  .tip.on{opacity:1}
+  .tip strong{display:block;color:var(--cream);font-weight:900;font-size:.9rem;margin-bottom:2px}
+  .tip .st{display:inline-block;margin:2px 0 6px;font:700 .68rem Lato,Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;background:var(--cream);color:var(--green);border-radius:999px;padding:1px 9px}
+  .tip b{font-family:Lato,Arial,sans-serif;font-size:.7rem;text-transform:uppercase;letter-spacing:.4px;color:var(--cream)}
+  .tip p{margin:2px 0 0}
+
+  @media(max-width:560px){ .colh,.row{grid-template-columns:minmax(100px,1fr) 1fr 74px} .name{font-size:.85rem} .val{font-size:.75rem} }
+  @media(prefers-reduced-motion:reduce){ .bar{transition:none} }
+</style>
+</head>
+<body>
+<div class="page">
+  <h2>Castle Pines Parks</h2>
+  <p class="hint">Size of each park in acres. Hover over (or tap) a park for its status and key amenities.</p>
+  <div class="controls" id="controls"></div>
+  <div class="colh"><span>Park</span><span>Acres</span><span></span></div>
+  <div class="rows" id="rows"></div>
+  <p class="note">~ means approximately.</p>
+  <div class="tip" id="tip"></div>
+</div>
+
+<script>
+  // ===== DATA: edit here =====
+  // acres: number used for the bar | extra: hatched add-on (planned expansion) | acresText: label printed at right
+  // cat: Developed | Dedicated | Planned   (colors set in CATS below)
+  const CATS = {
+    Developed: { label:'Developed',               color:'#004D32' },
+    Dedicated: { label:'Dedicated',  color:'#A77815' },
+    Planned:   { label:'Planned',                 color:'#00667D' }
+  };
+  const PARKS = [
+    { name:"Coyote Ridge Park", acres:40.5, extra:10, acresText:"40.5 + ~10", cat:'Developed',
+      status:"Developed; Phase 1 under construction and due in spring 2027",
+      amenities:"Ballfields, multi-use field, pickleball, basketball, skate park, playgrounds, trails" },
+    { name:"Elk Ridge Park", acres:39, acresText:"~39", cat:'Developed',
+      status:"Developed; main event venue",
+      amenities:"Playground, climbing wall, splash pad, maze, pavilions, athletic field, fitness court" },
+    { name:"Retreat Park", acres:3.7, acresText:"3.7", cat:'Developed',
+      status:"Developed",
+      amenities:"Playground, pavilion, grills, multipurpose and baseball fields, walking trail" },
+    { name:"Daniel's Gate Park", acres:3.6, acresText:"3.6", cat:'Developed',
+      status:"Developed (pocket park)",
+      amenities:"Multipurpose field, playground" },
+    { name:"Castle View Park", acres:21.9, acresText:"21.9", cat:'Dedicated',
+      status:"Dedicated, undeveloped",
+      amenities:"Natural open space" },
+    { name:"Soaring Hawk Park", acres:74, acresText:"74", cat:'Planned',
+      status:"Planned regional park; phasing under review",
+      amenities:"Concept adopted 2024" },
+    { name:"The Preserve (The Canyons)", acres:167, acresText:"167", cat:'Dedicated',
+      status:"Dedicated regional park",
+      amenities:"Planned visitor center, trails, lookout tower, picnic areas" },
+    { name:"Pronghorn Park and Disc Golf Course", acres:38, acresText:"38", cat:'Developed',
+      status:"Developed",
+      amenities:"18-hole disc golf course, walking and biking trails, sheltered picnic area" }
+  ];
+  const AXIS_MAX = 180;   // acres that a full-width bar represents
+  // ===========================
+
+  const state={sort:'acres', hidden:new Set()};
+  const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const tip=$('tip'), rowsEl=$('rows');
+  const SORTS=[['Largest first','acres'],['Original order','orig'],['By status','cat']];
+
+  function controls(){
+    const c=$('controls'); c.innerHTML='';
+    SORTS.forEach(([t,v])=>{ const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=t; b.setAttribute('aria-pressed',state.sort===v); b.onclick=()=>{state.sort=v;render();}; c.appendChild(b); });
+    c.appendChild(Object.assign(document.createElement('span'),{className:'sep'}));
+    Object.entries(CATS).forEach(([k,v])=>{ const b=document.createElement('button'); b.className='lg'; b.type='button'; b.style.setProperty('--c',v.color);
+      b.setAttribute('aria-pressed',!state.hidden.has(k)); b.innerHTML='<span class="sw"></span>'+v.label;
+      b.onclick=()=>{ state.hidden.has(k)?state.hidden.delete(k):state.hidden.add(k); if(state.hidden.size===Object.keys(CATS).length) state.hidden.delete(k); render(); }; c.appendChild(b); });
+  }
+
+  function list(){
+    let d=PARKS.filter(p=>!state.hidden.has(p.cat));
+    if(state.sort==='acres') d=d.slice().sort((a,b)=>(b.acres+(b.extra||0))-(a.acres+(a.extra||0)));
+    if(state.sort==='cat'){ const o=Object.keys(CATS); d=d.slice().sort((a,b)=>o.indexOf(a.cat)-o.indexOf(b.cat)||b.acres-a.acres); }
+    return d;
+  }
+
+  function render(){
+    controls(); tip.classList.remove('on');
+    rowsEl.innerHTML=list().map((p,i)=>{ const c=CATS[p.cat];
+      return `<div class="row" tabindex="0" data-i="${PARKS.indexOf(p)}" style="--c:${c.color}" aria-label="${esc(p.name)}: ${esc(p.acresText)} acres. ${esc(p.status)}. ${esc(p.amenities)}">
+        <span class="name">${esc(p.name)}<small>${esc(c.label)}</small></span>
+        <div class="trk"><div class="bar first" data-w="${p.acres/AXIS_MAX*100}"></div>${p.extra?`<div class="bar ext" data-w="${p.extra/AXIS_MAX*100}"></div>`:''}</div>
+        <span class="val">${esc(p.acresText)}</span></div>`; }).join('');
+    requestAnimationFrame(()=>requestAnimationFrame(size));
+    rowsEl.querySelectorAll('.row').forEach(r=>{
+      r.addEventListener('mousemove',e=>showTip(r,e)); r.addEventListener('click',e=>showTip(r,e));
+      r.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+      r.addEventListener('focus',()=>{ const b=r.getBoundingClientRect(); showTip(r,{clientX:b.left+b.width/2,clientY:b.top}); });
+      r.addEventListener('blur',()=>tip.classList.remove('on'));
+    });
+  }
+  // bar widths as a share of the bar track (AXIS_MAX acres = full width)
+  function size(){ document.querySelectorAll('.trk').forEach(t=>{ const w=t.clientWidth; t.querySelectorAll('.bar').forEach(b=>b.style.width=Math.max(3,w*b.dataset.w/100)+'px'); }); }
+
+  function showTip(r,e){
+    const p=PARKS[r.dataset.i], c=CATS[p.cat];
+    tip.innerHTML=`<strong>${esc(p.name)}</strong><span class="st">${esc(c.label)}</span>
+      <p><b>Acres:</b> ${esc(p.acresText)}</p><p><b>Status:</b> ${esc(p.status)}</p><p><b>Key amenities:</b> ${esc(p.amenities)}</p>`;
+    tip.classList.add('on');
+    const pb=document.querySelector('.page').getBoundingClientRect(), vw=document.documentElement.clientWidth, vh=innerHeight, w=tip.offsetWidth, h=tip.offsetHeight;
+    let x=e.clientX+14, y=e.clientY-h-10;
+    if(x+w>vw-8) x=e.clientX-w-14; if(x<8) x=8; if(y<8) y=e.clientY+18; if(y+h>vh-8) y=vh-h-8;
+    tip.style.position='fixed'; tip.style.left=x+'px'; tip.style.top=Math.max(8,y)+'px';
+  }
+  document.addEventListener('click',e=>{ if(!e.target.closest('.row')) tip.classList.remove('on'); });
+  new ResizeObserver(size).observe(rowsEl);
+  render();
+</script>
+</body>
+</html>
