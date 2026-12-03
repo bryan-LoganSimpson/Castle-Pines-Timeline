@@ -14,31 +14,32 @@
     --ink:#1d2a26; --bg:#FAF6EA;
   }
   *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
   body{margin:0;background:#fff;color:var(--ink);font-family:"Crimson Text",Georgia,serif;font-size:1.1rem;line-height:1.4}
   h2,button,.tot,.tip strong,.d-head,.d-name{font-family:Lato,Arial,Helvetica,sans-serif}
 
-  .chart-card{position:relative;max-width:1100px;margin:0 auto;padding:8px 16px 16px;background:#fff}
-  .chart-card.expanded{padding-top:16px;position:fixed;inset:0;max-width:none;margin:0;border-radius:0;z-index:100;overflow:auto}
-  .top{display:flex;flex-direction:column;align-items:center;gap:8px}
-  h2{margin:0;font-size:1.5rem;font-weight:900;color:var(--gold);text-align:center}
-  .tools{position:absolute;top:8px;right:16px;display:flex;gap:8px;flex-wrap:wrap}
-  .btn{border:2px solid var(--green);background:#fff;color:var(--green);font-size:.85rem;font-weight:700;padding:5px 14px;border-radius:999px;cursor:pointer}
+  .chart-card{position:relative;max-width:1100px;height:100%;margin:0 auto;padding:6px 12px 8px;background:#fff;display:flex;flex-direction:column}
+  .top{display:flex;flex-direction:column;align-items:center;gap:2px}
+  h2{margin:0;font-size:1.2rem;font-weight:900;color:var(--gold);text-align:center}
+  .tools{position:absolute;top:6px;right:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:2px solid var(--green);background:#fff;color:var(--green);font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;cursor:pointer}
   .btn:hover,.btn:focus-visible{background:var(--green);color:#fff;outline:none}
   .btn[hidden]{display:none}
-  .hint{margin:6px 0 0;font-size:.95rem;color:#52606d;text-align:center}
+  .hint{margin:0;font-size:.8rem;color:#52606d;text-align:center}
 
-  .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:12px 0 4px}
-  .lg{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:.85rem;font-weight:700;padding:4px 12px;border-radius:999px;cursor:pointer}
-  .lg .sw{width:14px;height:14px;border-radius:3px;background:var(--c)}
+  .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;margin:6px 0 2px}
+  .lg{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--green);background:#fff;color:var(--green);font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:999px;cursor:pointer}
+  .lg .sw{width:11px;height:11px;border-radius:3px;background:var(--c)}
   .lg[aria-pressed="false"]{opacity:.55;text-decoration:line-through}
   .lg:focus-visible{outline:3px solid var(--gold)}
 
-  .scroll{position:relative;overflow-x:auto;margin-top:6px}
+  .plot{position:relative;flex:1;min-height:0}
+  .scroll{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden}
   svg{display:block}
   .grid{stroke:#e6e1d0;stroke-width:1}
   .axis{stroke:#9aa5a0;stroke-width:1.5}
-  .tick{font-family:"Crimson Text",Georgia,serif;font-size:14px;fill:var(--green)}
-  .tot{font-size:12px;font-weight:700;fill:var(--green);text-anchor:middle}
+  .tick{font-family:"Crimson Text",Georgia,serif;font-size:13px;fill:var(--green)}
+  .tot{font-size:11px;font-weight:700;fill:var(--green);text-anchor:middle}
   .bar{cursor:pointer;outline:none}
   .bar rect.seg{stroke:#fff;stroke-width:1}
   .bar:hover rect.seg,.bar:focus-visible rect.seg{filter:brightness(1.12)}
@@ -55,18 +56,19 @@
   .tip i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c)}
   .tip .total{border-top:1px solid rgba(255,255,255,.4);margin-top:4px;padding-top:4px;font-weight:600}
 
-  .detail{margin-top:16px;padding:16px 18px;background:var(--bg);border-left:5px solid var(--gold);border-radius:4px}
+  .detail{position:absolute;z-index:10;left:50%;top:6px;transform:translateX(-50%);width:min(620px,calc(100% - 12px));max-height:calc(100% - 12px);overflow:auto;
+    padding:10px 14px;background:#fff;border:2px solid var(--green);border-left:6px solid var(--gold);border-radius:6px;box-shadow:0 10px 30px rgba(0,40,26,.35)}
   .detail[hidden]{display:none}
-  .d-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:900;color:var(--green);font-size:1.05rem}
-  .d-row{display:grid;grid-template-columns:minmax(150px,230px) 1fr 150px;align-items:center;gap:12px;margin:8px 0}
-  .d-name{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem;color:var(--ink)}
-  .d-name i{width:14px;height:14px;border-radius:3px;background:var(--c);flex:none}
-  .d-track{height:22px;background:#efe6c8;border-radius:4px;overflow:hidden}
+  .d-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:900;color:var(--green);font-size:.95rem}
+  .d-row{display:grid;grid-template-columns:minmax(120px,185px) 1fr auto;align-items:center;gap:10px;margin:4px 0}
+  .d-name{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.72rem;color:var(--ink)}
+  .d-name i{width:11px;height:11px;border-radius:3px;background:var(--c);flex:none}
+  .d-track{height:14px;background:#efe6c8;border-radius:4px;overflow:hidden}
   .d-fill{height:100%;background:var(--c);border-radius:4px;min-width:2px}
-  .d-val{font-size:1rem;white-space:nowrap}
-  .d-val small{color:#52606d;font-size:.9rem}
-  .note{margin:10px 0 0;font-size:.9rem;color:#52606d}
-  @media(max-width:640px){.d-row{grid-template-columns:1fr}.d-val{padding-left:22px}}
+  .d-val{font-size:.9rem;white-space:nowrap}
+  .d-val small{color:#52606d;font-size:.8rem}
+  .note{margin:6px 0 0;font-size:.78rem;color:#52606d}
+  @media(max-width:520px){.d-val small.chg{display:none}.d-row{grid-template-columns:100px 1fr auto}}
   @media print{body{font-family:Arial,Helvetica,sans-serif}}
 </style>
 </head>
@@ -77,13 +79,15 @@
     <h2>Number of Housing Units by Type</h2>
     <div class="tools">
       <button class="btn" id="reset" type="button" hidden>Show all types</button>
-      <button class="btn" id="expand" type="button" aria-pressed="false">Expand</button>
+      <button class="btn" id="expand" type="button" aria-pressed="false" hidden>Full screen</button>
     </div>
   </div>
-  <p class="hint">Click a bar to zoom into that year. Click a type below to hide it and see the smaller types more clearly.</p>
+  <p class="hint">Click a bar to zoom into a year. Click a type below to hide it and see the smaller types.</p>
   <div class="legend" id="legend"></div>
-  <div class="scroll" id="scroll"><svg id="svg" role="img" aria-label="Stacked bar chart of housing units by type, 2014 to 2024"></svg><div class="tip" id="tip"></div></div>
-  <div class="detail" id="detail" hidden></div>
+  <div class="plot" id="plot">
+    <div class="scroll" id="scroll"><svg id="svg" role="img" aria-label="Stacked bar chart of housing units by type, 2014 to 2024"></svg><div class="tip" id="tip"></div></div>
+    <div class="detail" id="detail" hidden></div>
+  </div>
 </div>
 
 <script>
@@ -124,9 +128,9 @@
   function render(){
     buildLegend();
     const vis=visible(), W=scroll.clientWidth||900;
-    const m={l:58,r:16,t:26,b:34}, bandMin=state.expanded?84:66;
+    const m={l:46,r:10,t:20,b:26}, bandMin=40;
     const width=Math.max(W, m.l+m.r+YEARS.length*bandMin);
-    const height=state.expanded ? Math.max(460, window.innerHeight-330) : 520;
+    const height=Math.max(220, scroll.clientHeight||340);
     const pw=width-m.l-m.r, ph=height-m.t-m.b, band=pw/YEARS.length, bw=Math.min(band*.72, 90);
     const max=niceMax(Math.max(...YEARS.map((_,i)=>yearTotal(i))));
     const y=v=>m.t+ph-(v/max)*ph;
@@ -146,7 +150,7 @@
         el('rect',{class:'seg',x,y:top,width:bw,height:Math.max(h,1),fill:s.color},g); acc+=v; });
       el('rect',{class:'halo',x:x-2,y:y(acc)-2,width:bw+4,height:y(0)-y(acc)+4,rx:2},g);
       const tt=el('text',{class:'tot',x:x+bw/2,y:y(acc)-6},g); tt.textContent=fmt(acc);
-      const lb=el('text',{class:'tick',x:x+bw/2,y:height-12,'text-anchor':'middle'},svg); lb.textContent=yr;
+      const lb=el('text',{class:'tick',x:x+bw/2,y:height-8,'text-anchor':'middle'},svg); lb.textContent=yr;
       g.addEventListener('mousemove',e=>showTip(e,i)); g.addEventListener('mouseleave',()=>tip.classList.remove('on'));
       g.addEventListener('click',()=>pick(i)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(i);} });
       g.addEventListener('focus',()=>{ const r=g.getBoundingClientRect(), sr=scroll.getBoundingClientRect(); showTip({clientX:r.left+r.width/2,clientY:r.top},i,true); });
@@ -168,7 +172,7 @@
     tip.style.left=x+'px'; tip.style.top=yy+'px';
   }
 
-  function pick(i){ state.sel = state.sel===i ? null : i; render(); if(state.sel!==null) detail.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  function pick(i){ state.sel = state.sel===i ? null : i; tip.classList.remove('on'); render(); }
 
   function renderDetail(){
     const i=state.sel; if(i===null){ detail.hidden=true; return; }
@@ -176,7 +180,7 @@
     detail.hidden=false;
     detail.innerHTML=`<div class="d-head"><span>${YEARS[i]} — ${fmt(tot)} total housing units</span><button class="btn" id="close" type="button">Close</button></div>`
       +SERIES.map(s=>{ const v=s.values[i], pct=tot?(v/tot*100):0;
-        let ch=''; if(i>0){ const d=v-s.values[i-1]; ch=` <small>(${d>0?'+':d<0?'−':''}${fmt(Math.abs(d))} vs. ${YEARS[i-1]})</small>`; }
+        let ch=''; if(i>0){ const d=v-s.values[i-1]; ch=` <small class="chg">(${d>0?'+':d<0?'−':''}${fmt(Math.abs(d))} vs. ${YEARS[i-1]})</small>`; }
         return `<div class="d-row" style="--c:${s.color}"><div class="d-name"><i></i>${s.name}</div>
           <div class="d-track"><div class="d-fill" style="width:${mx?v/mx*100:0}%"></div></div>
           <div class="d-val"><b>${fmt(v)}</b> <small>${pct.toFixed(1)}%</small>${ch}</div></div>`; }).join('')
@@ -185,16 +189,15 @@
   }
 
   $('reset').onclick=()=>{ state.hidden.clear(); render(); };
-  $('expand').onclick=()=>toggleExpand();
-  function toggleExpand(force){
-    state.expanded = force!==undefined ? force : !state.expanded;
-    card.classList.toggle('expanded',state.expanded);
-    $('expand').textContent = state.expanded?'Close expanded view':'Expand';
-    $('expand').setAttribute('aria-pressed',state.expanded);
-    render();
+  // Full screen uses the browser's Fullscreen API where the embed allows it; otherwise the button stays hidden.
+  const expandBtn=$('expand');
+  if(document.fullscreenEnabled){ expandBtn.hidden=false;
+    expandBtn.onclick=()=>{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); };
+    document.addEventListener('fullscreenchange',()=>{ expandBtn.textContent=document.fullscreenElement?'Exit full screen':'Full screen'; });
   }
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&state.expanded) toggleExpand(false); });
-  window.addEventListener('resize',render);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&state.sel!==null){ state.sel=null; render(); } });
+  document.addEventListener('click',e=>{ if(state.sel!==null && !e.target.closest('.bar') && !e.target.closest('.detail')){ state.sel=null; render(); } });
+  let rt; new ResizeObserver(()=>{ clearTimeout(rt); rt=setTimeout(render,30); }).observe($('plot'));
   render();
 </script>
 </body>
