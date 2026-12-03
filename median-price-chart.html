@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Median Sale Price</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Lato:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* Castle Pines Brand Palette (2019 Brand and Style Guide) */
+  :root{ --green:#004D32; --gold:#A77815; --navy:#001F4E; --cream:#E8D9B4; --teal:#00667D; --ink:#1d2a26; --bg:#FAF6EA; }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Crimson Text",Georgia,serif;font-size:1.1rem;line-height:1.4}
+  h2,button,.tot,.tip strong{font-family:Lato,Arial,Helvetica,sans-serif}
+
+  .card{position:relative;max-width:1100px;height:100%;margin:0 auto;padding:6px 12px 8px;display:flex;flex-direction:column}
+  .top{display:flex;flex-direction:column;align-items:center;gap:2px}
+  h2{margin:0;font-size:1.2rem;font-weight:900;color:var(--gold);text-align:center}
+  .hint{margin:0;font-size:.8rem;color:#52606d;text-align:center}
+
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;margin:6px 0 2px}
+  .btn{border:2px solid var(--green);background:#fff;color:var(--green);font-size:.72rem;font-weight:700;padding:2px 12px;border-radius:999px;cursor:pointer}
+  .btn:hover,.btn:focus-visible,.btn[aria-pressed="true"]{background:var(--green);color:#fff;outline:none}
+  .sep{width:1px;background:var(--cream);margin:0 4px}
+
+  .plot{position:relative;flex:1;min-height:0}
+  svg{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+  .grid{stroke:#e6e1d0;stroke-width:1}
+  .axis{stroke:#9aa5a0;stroke-width:1.5}
+  .tick{font-family:"Crimson Text",Georgia,serif;font-size:13px;fill:var(--green)}
+  .line{fill:none;stroke:var(--green);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+  .area{fill:var(--green);opacity:.07}
+  .dot{fill:#fff;stroke:var(--green);stroke-width:2}
+  .avg{stroke:var(--gold);stroke-width:2;stroke-dasharray:6 5}
+  .avglab{font-family:Lato,Arial,sans-serif;font-size:11px;font-weight:700;fill:var(--gold)}
+  .mark{fill:var(--gold);stroke:#fff;stroke-width:2}
+  .marklab{font-family:Lato,Arial,sans-serif;font-size:11px;font-weight:700;fill:var(--gold);text-anchor:middle}
+  .cross{stroke:var(--green);stroke-width:1.5;stroke-dasharray:3 3;opacity:0}
+  .hot{fill:var(--green);stroke:#fff;stroke-width:2.5;opacity:0}
+  .on{opacity:1}
+
+  .tip{position:absolute;pointer-events:none;background:var(--green);color:#fff;border-radius:6px;padding:8px 12px;font-size:.95rem;line-height:1.3;box-shadow:0 8px 24px rgba(0,40,26,.35);opacity:0;transition:opacity .12s;z-index:5;white-space:nowrap}
+  .tip.on{opacity:1}
+  .tip strong{display:block;color:var(--cream);font-weight:900;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+  .tip .v{font-size:1.15rem;font-weight:600}
+  .tip .d{font-size:.85rem;color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <h2>Median Sale Price</h2>
+    <p class="hint">Not seasonally adjusted. Hover over (or tap) the line for monthly values.</p>
+  </div>
+  <div class="controls" id="controls"></div>
+  <div class="plot" id="plot">
+    <svg id="svg" role="img" aria-label="Line chart of median sale price by month, October 2023 to July 2026" tabindex="0"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+</div>
+
+<script>
+  // ===== DATA: edit here (month starts as YYYY-MM, price in dollars) =====
+  const DATA = [
+    ["2023-10",887500],["2023-11",1022500],["2023-12",931891],
+    ["2024-01",926445],["2024-02",878850],["2024-03",927500],["2024-04",934000],["2024-05",934000],["2024-06",935000],
+    ["2024-07",925500],["2024-08",929000],["2024-09",857500],["2024-10",839000],["2024-11",795000],["2024-12",784950],
+    ["2025-01",790000],["2025-02",821500],["2025-03",885658],["2025-04",910000],["2025-05",940000],["2025-06",917500],
+    ["2025-07",940000],["2025-08",910475],["2025-09",930500],["2025-10",880000],["2025-11",845500],["2025-12",892500],
+    ["2026-01",959000],["2026-02",990000],["2026-03",996751],["2026-04",1010000],["2026-05",1005000],["2026-06",999500],["2026-07",976535]
+  ];
+  // Y-axis (price) settings: lowest value, highest value, and spacing between gridlines
+  const Y_MIN = 0, Y_MAX = 1200000, Y_STEP = 200000;
+  const AVERAGE = 914972;   // average of all months above
+  // ====================================================================
+
+  const MONTHS=['Jan.','Feb.','March','April','May','June','July','Aug.','Sept.','Oct.','Nov.','Dec.'];
+  const label=(k,short)=>{ const [y,m]=k.split('-'); return short?`${MONTHS[m-1].replace('.','')} '${y.slice(2)}`:`${MONTHS[m-1]} ${y}`; };
+  const money=n=>'$'+n.toLocaleString('en-US'), K=n=>n===0?'$0':n>=1e6?'$'+(n/1e6)+'M':'$'+(n/1000)+'K';
+  const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+  const svg=$('svg'), tip=$('tip'), plot=$('plot');
+  const RANGES=[['All','all'],['2024','2024'],['2025','2025'],['2026','2026']];
+  const state={range:'all',avg:true};
+
+  function el(t,a={},p){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p)p.appendChild(e); return e; }
+  const rows=()=>state.range==='all'?DATA:DATA.filter(d=>d[0].startsWith(state.range));
+
+  function controls(){
+    const c=$('controls'); c.innerHTML='';
+    RANGES.forEach(([t,v])=>{ const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=t; b.setAttribute('aria-pressed',state.range===v); b.onclick=()=>{state.range=v;render();}; c.appendChild(b); });
+    c.appendChild(Object.assign(document.createElement('span'),{className:'sep'}));
+    const a=document.createElement('button'); a.className='btn'; a.type='button'; a.textContent='Average'; a.setAttribute('aria-pressed',state.avg); a.onclick=()=>{state.avg=!state.avg;render();}; c.appendChild(a);
+  }
+
+  function render(){
+    controls();
+    const d=rows(), W=plot.clientWidth||800, H=Math.max(200,plot.clientHeight||340), m={l:56,r:18,t:26,b:30};
+    const pw=W-m.l-m.r, ph=H-m.t-m.b;
+    const vals=d.map(r=>r[1]); if(state.avg) vals.push(AVERAGE);
+    const lo=Math.min(...vals), hi=Math.max(...vals);
+    const step=Y_STEP, ymin=Y_MIN, ymax=Y_MAX;
+    const x=i=>m.l+(d.length===1?pw/2:i*pw/(d.length-1)), y=v=>m.t+ph-(v-ymin)/(ymax-ymin)*ph;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+
+    for(let v=ymin; v<=ymax+1; v+=step){ el('line',{class:'grid',x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)},svg);
+      el('text',{class:'tick',x:m.l-8,y:y(v)+4,'text-anchor':'end'},svg).textContent=K(v); }
+    el('line',{class:'axis',x1:m.l,x2:W-m.r,y1:m.t+ph,y2:m.t+ph},svg);
+
+    const every=Math.max(1,Math.ceil(d.length/Math.max(2,Math.floor(pw/70))));
+    d.forEach((r,i)=>{ if(i%every===0 || (state.range!=='all'&&true&&i%every===0)) el('text',{class:'tick',x:x(i),y:H-8,'text-anchor':'middle'},svg).textContent=label(r[0],true); });
+
+    const pts=d.map((r,i)=>`${x(i)},${y(r[1])}`);
+    el('polygon',{class:'area',points:`${x(0)},${m.t+ph} ${pts.join(' ')} ${x(d.length-1)},${m.t+ph}`},svg);
+    if(state.avg){ el('line',{class:'avg',x1:m.l,x2:W-m.r,y1:y(AVERAGE),y2:y(AVERAGE)},svg);
+      const t=el('text',{class:'avglab',x:W-m.r-4,y:y(AVERAGE)-6,'text-anchor':'end'},svg); t.textContent='Average: '+money(AVERAGE); }
+    el('polyline',{class:'line',points:pts.join(' ')},svg);
+    if(d.length<=14) d.forEach((r,i)=>el('circle',{class:'dot',cx:x(i),cy:y(r[1]),r:4},svg));
+
+    // peak & low markers for the visible range
+    const iMax=vals.slice(0,d.length).indexOf(Math.max(...d.map(r=>r[1]))), iMin=d.map(r=>r[1]).indexOf(Math.min(...d.map(r=>r[1])));
+    [[iMax,'Peak',-12],[iMin,'Low',20]].forEach(([i,t,dy])=>{ if(i<0) return;
+      el('circle',{class:'mark',cx:x(i),cy:y(d[i][1]),r:5.5},svg);
+      const tx=Math.min(Math.max(x(i),m.l+50),W-m.r-50);
+      el('text',{class:'marklab',x:tx,y:y(d[i][1])+dy},svg).textContent=`${t}: ${money(d[i][1])}`; });
+
+    const cross=el('line',{class:'cross',y1:m.t,y2:m.t+ph},svg), hot=el('circle',{class:'hot',r:6},svg);
+    let cur=-1;
+    function show(i,cx,cy){ cur=i; const r=d[i];
+      cross.setAttribute('x1',x(i)); cross.setAttribute('x2',x(i)); cross.classList.add('on');
+      hot.setAttribute('cx',x(i)); hot.setAttribute('cy',y(r[1])); hot.classList.add('on');
+      const prev=i>0?r[1]-d[i-1][1]:null, diff=r[1]-AVERAGE;
+      tip.innerHTML=`<strong>${label(r[0])}</strong><div class="v">${money(r[1])}</div>`
+        +(prev===null?'':`<div class="d">${prev>=0?'+':'−'}${money(Math.abs(prev))} vs. ${label(d[i-1][0])}</div>`)
+        +`<div class="d">${diff>=0?'+':'−'}${money(Math.abs(diff))} vs. average</div>`;
+      tip.classList.add('on');
+      const w=tip.offsetWidth,h=tip.offsetHeight; let tx=x(i)+14, ty=y(r[1])-h-12;
+      if(tx+w>W-4) tx=x(i)-w-14; if(ty<4) ty=y(r[1])+14; ty=Math.min(ty,H-h-4);
+      tip.style.left=tx+'px'; tip.style.top=ty+'px'; }
+    function hide(){ cur=-1; cross.classList.remove('on'); hot.classList.remove('on'); tip.classList.remove('on'); }
+    const nearest=ev=>{ const b=svg.getBoundingClientRect(), px=(ev.clientX-b.left)*(W/b.width);
+      return Math.max(0,Math.min(d.length-1,Math.round((px-m.l)/(pw/Math.max(1,d.length-1))))); };
+    svg.onpointermove=ev=>show(nearest(ev)); svg.onpointerdown=ev=>show(nearest(ev)); svg.onpointerleave=hide;
+    svg.onkeydown=ev=>{ if(ev.key==='ArrowRight') show(Math.min(d.length-1,cur+1)); else if(ev.key==='ArrowLeft') show(Math.max(0,cur<0?0:cur-1)); else if(ev.key==='Escape') hide(); };
+    svg.onblur=hide;
+  }
+  let rt; new ResizeObserver(()=>{ clearTimeout(rt); rt=setTimeout(render,30); }).observe(plot);
+  render();
+</script>
+</body>
+</html>
