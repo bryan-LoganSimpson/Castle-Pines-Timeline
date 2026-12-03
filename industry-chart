@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industry of Castle Pines Workers and Residents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600&family=Lato:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* Castle Pines Brand Palette (2019 Brand and Style Guide) */
+  :root{ --green:#004D32; --gold:#A77815; --navy:#001F4E; --cream:#E8D9B4; --teal:#00667D; --ink:#1d2a26; --bg:#FAF6EA; }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Crimson Text",Georgia,serif;font-size:1.1rem;line-height:1.4}
+  h2,button,.tip strong{font-family:Lato,Arial,Helvetica,sans-serif}
+
+  .card{position:relative;max-width:1100px;height:100%;margin:0 auto;padding:6px 12px 8px;display:flex;flex-direction:column}
+  .top{display:flex;flex-direction:column;align-items:center;gap:2px}
+  h2{margin:0;font-size:1.2rem;font-weight:900;color:var(--gold);text-align:center}
+  .hint{margin:0;font-size:.8rem;color:#52606d;text-align:center}
+
+  .controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 8px;margin:6px 0 2px}
+  .btn,.lg{border:2px solid var(--green);background:#fff;color:var(--green);font-size:.72rem;font-weight:700;padding:2px 12px;border-radius:999px;cursor:pointer}
+  .btn:hover,.btn:focus-visible,.btn[aria-pressed="true"]{background:var(--green);color:#fff;outline:none}
+  .lg{display:inline-flex;align-items:center;gap:6px;padding:2px 10px}
+  .lg .sw{width:11px;height:11px;border-radius:3px;background:var(--c)}
+  .lg[aria-pressed="false"]{opacity:.55;text-decoration:line-through}
+  .lg:focus-visible{outline:3px solid var(--gold)}
+  .sep{width:1px;align-self:stretch;background:var(--cream);margin:0 4px}
+
+  .plot{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+  svg{display:block}
+  .grid{stroke:#e6e1d0;stroke-width:1}
+  .axis{stroke:#9aa5a0;stroke-width:1.5}
+  .tick{font-family:"Crimson Text",Georgia,serif;font-size:13px;fill:var(--green)}
+  .cat{font-family:"Crimson Text",Georgia,serif;font-size:12.5px;fill:var(--ink);text-anchor:end}
+  .val{font-family:Lato,Arial,sans-serif;font-size:10px;font-weight:700;fill:var(--ink)}
+  .row .bg{fill:transparent}
+  .row:hover .bg,.row:focus-visible .bg,.row.hl .bg{fill:#f6efd9}
+  .row{outline:none;cursor:default}
+  .row.dim{opacity:.35}
+  .axtitle{font-family:Lato,Arial,sans-serif;font-size:11px;font-weight:700;fill:var(--green);text-anchor:middle}
+
+  .tip{position:absolute;pointer-events:none;background:var(--green);color:#fff;border-radius:6px;padding:8px 12px;font-size:.95rem;line-height:1.3;box-shadow:0 8px 24px rgba(0,40,26,.35);opacity:0;transition:opacity .12s;z-index:5;max-width:300px}
+  .tip.on{opacity:1}
+  .tip strong{display:block;color:var(--cream);font-weight:900;font-size:.8rem;margin-bottom:4px}
+  .tip .r{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .tip .r span:first-child{display:flex;align-items:center;gap:6px}
+  .tip i{width:10px;height:10px;border-radius:2px;background:var(--c);display:inline-block}
+  .tip .df{border-top:1px solid rgba(255,255,255,.4);margin-top:4px;padding-top:4px;font-size:.88rem;color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <h2>Top Industry by Castle Pines Workers and Residents</h2>
+    <p class="hint">Percent of workers and of residents in each industry. Sort with the buttons, or click a type to hide it. Hover over (or tap) a row for details.</p>
+  </div>
+  <div class="controls" id="controls"></div>
+  <div class="plot" id="plot"><svg id="svg" role="img" aria-label="Grouped bar chart comparing the share of Castle Pines workers and residents by industry"></svg><div class="tip" id="tip"></div></div>
+</div>
+
+<script>
+  // ===== DATA: edit here =====
+  // name = full industry name (shown in the popup); short = label shown on the chart
+  // w = Castle Pines Workers (%), r = Castle Pines Residents (%)
+  const DATA = [
+    { name:"Agriculture, Forestry, Fishing and Hunting",                               short:"Agriculture, Forestry, Fishing", w:0.0,  r:0.1 },
+    { name:"Mining, Quarrying, and Oil and Gas Extraction",                            short:"Mining & Oil/Gas Extraction",    w:0.1,  r:0.6 },
+    { name:"Utilities",                                                                short:"Utilities",                      w:0.4,  r:0.4 },
+    { name:"Construction",                                                             short:"Construction",                   w:2.6,  r:4.4 },
+    { name:"Manufacturing",                                                            short:"Manufacturing",                  w:0.6,  r:3.7 },
+    { name:"Wholesale Trade",                                                          short:"Wholesale Trade",                w:7.8,  r:4.5 },
+    { name:"Retail Trade",                                                             short:"Retail Trade",                   w:13.4, r:8.1 },
+    { name:"Transportation and Warehousing",                                           short:"Transportation & Warehousing",   w:4.8,  r:3.1 },
+    { name:"Information",                                                              short:"Information",                    w:1.5,  r:5.0 },
+    { name:"Finance and Insurance",                                                    short:"Finance & Insurance",            w:5.5,  r:8.7 },
+    { name:"Real Estate and Rental and Leasing",                                       short:"Real Estate & Rental/Leasing",   w:1.7,  r:2.2 },
+    { name:"Professional, Scientific, and Technical Services",                         short:"Professional, Scientific & Tech.", w:20.1, r:16.3 },
+    { name:"Management of Companies and Enterprises",                                  short:"Management of Companies",        w:2.1,  r:2.5 },
+    { name:"Administrative and Support and Waste Management and Remediation Services", short:"Admin., Support & Waste Mgmt.",  w:4.6,  r:5.1 },
+    { name:"Educational Services",                                                     short:"Educational Services",           w:4.1,  r:7.9 },
+    { name:"Health Care and Social Assistance",                                        short:"Health Care & Social Assistance", w:14.1, r:11.9 },
+    { name:"Arts, Entertainment, and Recreation",                                      short:"Arts, Entertainment & Recreation", w:2.9, r:2.5 },
+    { name:"Accommodation and Food Services",                                          short:"Accommodation & Food Services",  w:10.5, r:7.9 },
+    { name:"Other Services (excluding Public Administration)",                         short:"Other Services",                 w:2.6,  r:2.7 },
+    { name:"Public Administration",                                                    short:"Public Administration",          w:0.6,  r:2.3 }
+  ];
+  const AXIS_MAX = 25, AXIS_STEP = 5;   // x-axis (percent)
+  // ===========================
+
+  const SERIES=[ {key:'w', name:'Castle Pines Workers',   color:'#004D32'},
+                 {key:'r', name:'Castle Pines Residents', color:'#A77815'} ];
+  const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id), pct=n=>n.toFixed(1)+'%';
+  const svg=$('svg'), tip=$('tip'), plot=$('plot');
+  const state={sort:'default', hidden:new Set()};
+  const SORTS=[['Original order','default'],['Workers ↓','w'],['Residents ↓','r'],['Biggest gap','diff']];
+  function el(t,a={},p){ const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); if(p)p.appendChild(e); return e; }
+
+  function rows(){
+    const d=DATA.map((x,i)=>({...x,i}));
+    if(state.sort==='w'||state.sort==='r') d.sort((a,b)=>b[state.sort]-a[state.sort]);
+    else if(state.sort==='diff') d.sort((a,b)=>Math.abs(b.w-b.r)-Math.abs(a.w-a.r));
+    return d;
+  }
+
+  function controls(){
+    const c=$('controls'); c.innerHTML='';
+    SORTS.forEach(([t,v])=>{ const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=t; b.setAttribute('aria-pressed',state.sort===v); b.onclick=()=>{state.sort=v;render();}; c.appendChild(b); });
+    c.appendChild(Object.assign(document.createElement('span'),{className:'sep'}));
+    SERIES.forEach(s=>{ const b=document.createElement('button'); b.className='lg'; b.type='button'; b.style.setProperty('--c',s.color);
+      b.setAttribute('aria-pressed',!state.hidden.has(s.key)); b.innerHTML='<span class="sw"></span>'+s.name;
+      b.onclick=()=>{ state.hidden.has(s.key)?state.hidden.delete(s.key):state.hidden.add(s.key); if(state.hidden.size===SERIES.length) state.hidden.delete(s.key); render(); }; c.appendChild(b); });
+  }
+
+  function render(){
+    controls();
+    const d=rows(), vis=SERIES.filter(s=>!state.hidden.has(s.key));
+    const W=plot.clientWidth||800, availH=plot.clientHeight||380;
+    const lw=W<560?150:210, m={l:lw,r:40,t:6,b:34};
+    const rowH=Math.max(16,(availH-m.t-m.b)/d.length), H=Math.round(m.t+m.b+rowH*d.length);
+    const pw=W-m.l-m.r, x=v=>m.l+v/AXIS_MAX*pw;
+    svg.setAttribute('width',W); svg.setAttribute('height',H); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+    const top=m.t, bot=H-m.b;
+
+    for(let v=0; v<=AXIS_MAX+0.001; v+=AXIS_STEP){ el('line',{class:'grid',x1:x(v),x2:x(v),y1:top,y2:bot},svg);
+      el('text',{class:'tick',x:x(v),y:bot+16,'text-anchor':'middle'},svg).textContent=v+'%'; }
+    el('line',{class:'axis',x1:m.l,x2:m.l,y1:top,y2:bot},svg);
+
+    const maxChars=Math.floor((lw-14)/5.7), barH=Math.min(13,(rowH-4)/vis.length), gap=1.5;
+    d.forEach((r,k)=>{
+      const y0=top+rowH*k, g=el('g',{class:'row',tabindex:0,role:'img','aria-label':`${r.name}: workers ${pct(r.w)}, residents ${pct(r.r)}`},svg);
+      el('rect',{class:'bg',x:0,y:y0,width:W,height:rowH},g);
+      const lab=r.short.length>maxChars?r.short.slice(0,maxChars-1)+'…':r.short;
+      el('text',{class:'cat',x:m.l-8,y:y0+rowH/2+4},g).textContent=lab;
+      const total=vis.length*barH+(vis.length-1)*gap; let by=y0+(rowH-total)/2;
+      vis.forEach(s=>{ const v=r[s.key], w=Math.max(0,x(v)-m.l);
+        el('rect',{x:m.l,y:by,width:Math.max(w,v>0?1.5:0),height:barH,fill:s.color,rx:2},g);
+        el('text',{class:'val',x:m.l+w+4,y:by+barH/2+3.5},g).textContent=pct(v); by+=barH+gap; });
+      const show=ev=>{ const df=r.w-r.r;
+        tip.innerHTML=`<strong>${r.name}</strong>`+SERIES.map(s=>`<div class="r" style="--c:${s.color}"><span><i></i>${s.name}</span><b>${pct(r[s.key])}</b></div>`).join('')
+          +`<div class="df">${df===0?'Same share of workers and residents':`${Math.abs(df).toFixed(1)} percentage points ${df>0?'more workers than residents':'more residents than workers'}`}</div>`;
+        tip.classList.add('on');
+        const b=plot.getBoundingClientRect(), tw=tip.offsetWidth, th=tip.offsetHeight;
+        let tx=ev.clientX-b.left+14, ty=ev.clientY-b.top+plot.scrollTop-th-10;
+        if(tx+tw>W-4) tx=ev.clientX-b.left-tw-14; if(ty<plot.scrollTop+4) ty=ev.clientY-b.top+plot.scrollTop+16;
+        tip.style.left=Math.max(4,tx)+'px'; tip.style.top=ty+'px'; };
+      g.addEventListener('mousemove',show); g.addEventListener('pointerdown',show);
+      g.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+      g.addEventListener('focus',()=>{ const b=g.getBoundingClientRect(); show({clientX:b.left+m.l+80,clientY:b.top}); });
+      g.addEventListener('blur',()=>tip.classList.remove('on'));
+    });
+  }
+  let rt; new ResizeObserver(()=>{ clearTimeout(rt); rt=setTimeout(render,30); }).observe(plot);
+  render();
+</script>
+</body>
+</html>
